@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Marvel movie and show ranker</title>
+<meta name="claude:search" content="A tap-to-rank tool listing Marvel movies, TV shows, animated series, specials and shorts. Tap titles from best to worst to number them, adjust the order by dragging or typing a position, then copy the finished ranking as plain text or post it under a name for other visitors to read. Bold red and yellow comic-book look. Also known as a tier list, sorter or ranking maker.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17100f);--ink:light-dark(#1a1110,#fbf1ee);--soft:light-dark(#6a5552,#c3aba7);--line:light-dark(#e3d5d2,#46312e);--card:light-dark(#fff,#241918);--red:#c4111d;--yel:#ffd21f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Barlow,system-ui,sans-serif;padding-bottom:84px;overflow-x:clip}
+h1,h2,.n,nav button{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:800;line-height:1.05;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid light-dark(#1a1110,#ffd21f);outline-offset:2px}
+main,header>div,nav>div,footer>div{max-width:1240px;margin:auto;padding-inline:16px}
+.b{min-height:44px;padding:8px 16px;border:2px solid var(--line);border-radius:6px;background:var(--card);font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--red) radial-gradient(#a30b16 28%,transparent 30%) 0 0/12px 12px;color:#fff}
+header>div{padding-block:22px}
+h1{font-size:clamp(34px,7vw,52px)}
+header p{margin:6px 0 0;max-width:56ch;font-weight:600}
+nav{position:sticky;top:0;z-index:3;background:var(--yel);color:#1a1110}
+nav>div{display:flex}
+nav button{flex:1;padding:0;min-height:52px;border:0;background:none;font-size:20px;border-bottom:5px solid transparent}
+nav button[aria-selected=true]{border-color:#1a1110}
+</style>
+<header><div><h1>Rank every Marvel movie and show</h1><p>Tap your favorite first, then your next favorite, and keep going. Tap a title again to take it out.</p></div></header>
+<nav><div role="tablist">
+<button role="tab" id="t-pick" data-v="pick">Pick</button>
+<button role="tab" id="t-rank" data-v="rank">My order</button>
+<button role="tab" id="t-copy" data-v="copy">Share</button>
+<button role="tab" id="t-feed" data-v="feed">Posted</button>
+</div></nav>
+<main>
+<style>
+.tools{display:grid;gap:10px;padding-block:16px 4px}
+#q{width:100%;min-height:46px;padding:8px 14px;border:2px solid var(--line);border-radius:6px;background:var(--card);font-size:16px}
+#f{display:flex;gap:8px;overflow-x:auto;padding:3px}
+#f button{flex:none;padding-inline:14px}
+#f button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+label.c{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
+#list h2{font-size:26px;margin:22px 0 10px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:8px}
+.t{display:flex;flex-direction:column;justify-content:space-between;gap:6px;text-align:left;min-height:84px;padding:10px 12px;border:2px solid var(--line);border-radius:6px;background:var(--card);position:relative;font-weight:600;line-height:1.2;overflow-wrap:break-word}
+.t small{font-size:14px;font-weight:400;color:var(--soft)}
+.t.on{background:var(--yel);border-color:#1a1110;color:#1a1110}
+.t.on small{color:#4a3a10}
+.t .n{position:absolute;right:10px;bottom:6px;font-size:30px;color:var(--red)}
+</style>
+<section id="pick">
+<div class="tools">
+<input id="q" type="search" placeholder="Search titles" aria-label="Search titles">
+<div id="f"></div>
+<label class="c"><input type="checkbox" id="left"> Hide the ones I've ranked</label>
+</div>
+<div id="list"></div>
+<p id="none" hidden>No titles match. Try a different search or category.</p>
+</section>
+<style>
+#rank,#copy{padding-top:18px}
+#ol{list-style:none;margin:12px 0;padding:0;max-width:820px}
+#ol li{display:grid;grid-template-columns:58px minmax(0,1fr) 44px 44px 44px;gap:4px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+#ol li.up{box-shadow:0 -4px 0 var(--red)}#ol li.dn{box-shadow:0 4px 0 var(--red)}#ol li.drag{opacity:.45}
+#ol input{width:54px;min-height:44px;text-align:center;border:2px solid var(--line);border-radius:6px;background:var(--card);font-weight:600}
+#ol span{padding-inline:6px;font-weight:600;line-height:1.2}
+#ol small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
+#ol button{height:44px;border:0;background:none;padding:0;display:grid;place-items:center}
+#ol .h{touch-action:none;cursor:grab}
+#ol svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round}
+.row{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center}
+#out{display:block;width:100%;max-width:820px;height:52vh;min-height:260px;margin:10px 0;padding:14px;border:2px solid var(--line);border-radius:6px;background:var(--card);font-size:16px;line-height:1.5}
+.go{background:var(--red);border-color:var(--red);color:#fff}
+.hint{color:var(--soft);max-width:60ch;margin:0}
+</style>
+<section id="rank" hidden>
+<p class="hint" id="rh"></p>
+<ol id="ol"></ol>
+<button class="b" id="clear">Clear my order</button>
+</section>
+<section id="copy" hidden>
+<p class="hint" id="ch"></p>
+<div class="row">
+<label class="c"><input type="checkbox" id="yr" checked> Show years</label>
+<label class="c"><input type="checkbox" id="un"> Add unranked titles at the end</label>
+</div>
+<textarea id="out" readonly aria-label="Your ranked list"></textarea>
+<button class="b go" id="cp">Copy to clipboard</button>
+<form id="pf">
+<h2>Post it for others to see</h2>
+<p class="hint">Your name and ranking will show in Posted to everyone who can open this page. A nickname is fine.</p>
+<div class="row"><input id="nm" maxlength="30" placeholder="Name or nickname" aria-label="Name or nickname" autocomplete="nickname"><button class="b go" id="post">Post my ranking</button></div>
+<p id="pm" role="status"></p>
+</form>
+</section>
+<style>
+#feed{padding-top:18px}
+#pf{max-width:820px;margin-top:28px;padding-top:20px;border-top:4px solid var(--yel)}
+#pf h2{font-size:26px;margin-bottom:6px}#pf .row{margin-top:12px;gap:10px}
+#nm{flex:1 1 200px;min-height:46px;padding:8px 14px;border:2px solid var(--line);border-radius:6px;background:var(--card);font-size:16px}
+#pm{font-weight:600;min-height:1.4em}
+#posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px;margin-top:14px;align-items:start}
+#posts article{border:2px solid var(--line);border-radius:6px;background:var(--card);overflow:hidden}
+#posts h2{font-size:24px;padding:10px 14px;background:var(--yel);color:#1a1110;overflow-wrap:anywhere}
+#posts p{margin:10px 14px 0;font-size:14px;color:var(--soft)}
+#posts ol{margin:8px 14px 12px;padding-left:34px}#posts li{padding:2px 0}
+#posts details ol{margin-top:0}
+#posts summary{min-height:44px;padding:10px 14px;font-weight:600;cursor:pointer}
+#posts .b{margin:0 14px 14px}
+</style>
+<section id="feed" hidden>
+<p class="hint" id="fh">Loading posted rankings.</p>
+<div id="posts"></div>
+</section>
+</main>
+<style>
+footer{position:fixed;inset:auto 0 0;z-index:3;background:#1a1110;color:#fff;padding-bottom:env(safe-area-inset-bottom,0px)}
+footer>div{display:flex;align-items:center;gap:8px;padding-block:10px}
+#st{flex:1;line-height:1.2;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+footer .b{background:none;border-color:#7c6764}
+footer .b:disabled{opacity:.45;cursor:default}
+footer .go{background:var(--red);border-color:var(--red)}
+</style>
+<footer><div><span id="st" aria-live="polite"></span><button class="b" id="undo">Undo</button><button class="b go" id="done">Done</button></div></footer>
+<script>
+// Only for hosting this page on your own site: paste your Supabase project URL and
+// publishable (anon) key here. Never paste the secret or service_role key.
+const SITE={url:'',key:''};
+{
+// Each group: [name, "Title|year" entries]. "Title|year" is the saved id, so keep it stable.
+const G=[
+["MCU movies",`Iron Man|2008
+The Incredible Hulk|2008
+Iron Man 2|2010
+Thor|2011
+Captain America: The First Avenger|2011
+The Avengers|2012
+Iron Man 3|2013
+Thor: The Dark World|2013
+Captain America: The Winter Soldier|2014
+Guardians of the Galaxy|2014
+Avengers: Age of Ultron|2015
+Ant-Man|2015
+Captain America: Civil War|2016
+Doctor Strange|2016
+Guardians of the Galaxy Vol. 2|2017
+Spider-Man: Homecoming|2017
+Thor: Ragnarok|2017
+Black Panther|2018
+Avengers: Infinity War|2018
+Ant-Man and the Wasp|2018
+Captain Marvel|2019
+Avengers: Endgame|2019
+Spider-Man: Far From Home|2019
+Black Widow|2021
+Shang-Chi and the Legend of the Ten Rings|2021
+Eternals|2021
+Spider-Man: No Way Home|2021
+Doctor Strange in the Multiverse of Madness|2022
+Thor: Love and Thunder|2022
+Black Panther: Wakanda Forever|2022
+Ant-Man and the Wasp: Quantumania|2023
+Guardians of the Galaxy Vol. 3|2023
+The Marvels|2023
+Deadpool & Wolverine|2024
+Captain America: Brave New World|2025
+Thunderbolts*|2025
+The Fantastic Four: First Steps|2025
+Spider-Man: Brand New Day|2026
+Avengers: Doomsday|2026`],
+["Marvel Studios shows",`WandaVision|2021
+The Falcon and the Winter Soldier|2021
+Loki|2021–2023
+Hawkeye|2021
+Moon Knight|2022
+Ms. Marvel|2022
+She-Hulk: Attorney at Law|2022
+Werewolf by Night|2022
+The Guardians of the Galaxy Holiday Special|2022
+Secret Invasion|2023
+Echo|2024
+Agatha All Along|2024
+Daredevil: Born Again|2025–present
+Ironheart|2025
+Wonder Man|2026
+The Punisher: One Last Kill|2026
+VisionQuest|2026`],
+["Other live-action movies",`Captain America (serial)|1944
+Howard the Duck|1986
+The Punisher|1989
+Captain America|1990
+The Fantastic Four (unreleased)|1994
+Blade|1998
+X-Men|2000
+Blade II|2002
+Spider-Man|2002
+Daredevil|2003
+X2|2003
+Hulk|2003
+The Punisher|2004
+Spider-Man 2|2004
+Blade: Trinity|2004
+Elektra|2005
+Man-Thing|2005
+Fantastic Four|2005
+X-Men: The Last Stand|2006
+Ghost Rider|2007
+Spider-Man 3|2007
+Fantastic Four: Rise of the Silver Surfer|2007
+Punisher: War Zone|2008
+X-Men Origins: Wolverine|2009
+X-Men: First Class|2011
+Ghost Rider: Spirit of Vengeance|2011
+The Amazing Spider-Man|2012
+The Wolverine|2013
+The Amazing Spider-Man 2|2014
+X-Men: Days of Future Past|2014
+Fantastic Four|2015
+Deadpool|2016
+X-Men: Apocalypse|2016
+Logan|2017
+Deadpool 2|2018
+Venom|2018
+Dark Phoenix|2019
+The New Mutants|2020
+Venom: Let There Be Carnage|2021
+Morbius|2022
+Madame Web|2024
+Venom: The Last Dance|2024
+Kraven the Hunter|2024`],
+["Other live-action shows",`Spidey Super Stories|1974–1977
+The Amazing Spider-Man|1977–1979
+The Incredible Hulk|1977–1982
+Spider-Man (Japan)|1978–1979
+Mutant X|2001–2004
+Blade: The Series|2006
+Agents of S.H.I.E.L.D.|2013–2020
+Agent Carter|2015–2016
+Daredevil|2015–2018
+Jessica Jones|2015–2019
+Luke Cage|2016–2018
+Iron Fist|2017–2018
+The Defenders|2017
+The Punisher|2017–2019
+Legion|2017–2019
+Inhumans|2017
+The Gifted|2017–2019
+Runaways|2017–2019
+Cloak & Dagger|2018–2019
+Helstrom|2020
+Spider-Noir|2026`],
+["Animated movies",`Dracula: Sovereign of the Damned|1980
+Ultimate Avengers|2006
+Ultimate Avengers 2|2006
+The Invincible Iron Man|2007
+Doctor Strange: The Sorcerer Supreme|2007
+Next Avengers: Heroes of Tomorrow|2008
+Hulk Versus|2009
+Planet Hulk|2010
+Thor: Tales of Asgard|2011
+Iron Man: Rise of Technovore|2013
+Iron Man & Hulk: Heroes United|2013
+Avengers Confidential: Black Widow & Punisher|2014
+Big Hero 6|2014
+Iron Man & Captain America: Heroes United|2014
+Marvel Super Hero Adventures: Frost Fight!|2015
+Hulk: Where Monsters Dwell|2016
+Marvel Rising: Secret Warriors|2018
+Spider-Man: Into the Spider-Verse|2018
+Spider-Man: Across the Spider-Verse|2023`],
+["Animated shows",`The Marvel Super Heroes|1966
+Fantastic Four|1967–1968
+Spider-Man|1967–1970
+The New Fantastic Four|1978
+Fred and Barney Meet the Thing|1979
+Spider-Woman|1979–1980
+Spider-Man|1981–1982
+Spider-Man and His Amazing Friends|1981–1983
+The Incredible Hulk|1982–1983
+X-Men: The Animated Series|1992–1997
+Iron Man|1994–1996
+Fantastic Four|1994–1996
+Spider-Man: The Animated Series|1994–1998
+The Incredible Hulk|1996–1997
+Silver Surfer|1998
+Spider-Man Unlimited|1999–2001
+The Avengers: United They Stand|1999–2000
+X-Men: Evolution|2000–2003
+Spider-Man: The New Animated Series|2003
+Fantastic Four: World's Greatest Heroes|2006–2007
+The Spectacular Spider-Man|2008–2009
+Wolverine and the X-Men|2009
+Iron Man: Armored Adventures|2009–2012
+The Super Hero Squad Show|2009–2011
+The Avengers: Earth's Mightiest Heroes|2010–2012
+Marvel Anime: Iron Man|2010
+Marvel Anime: Wolverine|2011
+Marvel Anime: X-Men|2011
+Marvel Anime: Blade|2011
+Ultimate Spider-Man|2012–2017
+Avengers Assemble|2013–2019
+Hulk and the Agents of S.M.A.S.H.|2013–2015
+Marvel Disk Wars: The Avengers|2014–2016
+Guardians of the Galaxy|2015–2019
+Marvel Future Avengers|2017–2018
+Marvel's Spider-Man|2017–2020
+Big Hero 6: The Series|2017–2021
+M.O.D.O.K.|2021
+What If...?|2021–2024
+Hit-Monkey|2021–2024
+Spidey and His Amazing Friends|2021–present
+Baymax!|2022
+I Am Groot|2022–2023
+Moon Girl and Devil Dinosaur|2023–2025
+X-Men '97|2024–present
+Your Friendly Neighborhood Spider-Man|2025–present
+Eyes of Wakanda|2025
+Marvel Zombies|2025
+Iron Man and His Awesome Friends|2025–present`],
+["TV movies, specials and shorts",`Dr. Strange|1978
+Captain America|1979
+Captain America II: Death Too Soon|1979
+The Incredible Hulk Returns|1988
+The Trial of the Incredible Hulk|1989
+X-Men: Pryde of the X-Men|1989
+The Death of the Incredible Hulk|1990
+Generation X|1996
+Nick Fury: Agent of S.H.I.E.L.D.|1998
+The Consultant (One-Shot)|2011
+A Funny Thing Happened on the Way to Thor's Hammer (One-Shot)|2011
+Item 47 (One-Shot)|2012
+Agent Carter (One-Shot)|2013
+Phineas and Ferb: Mission Marvel|2013
+All Hail the King (One-Shot)|2014
+Lego Marvel Super Heroes: Maximum Overload|2013
+Lego Marvel Super Heroes: Avengers Reassembled|2015
+Lego Guardians of the Galaxy: The Thanos Threat|2017
+Lego Black Panther: Trouble in Wakanda|2018
+Lego Spider-Man: Vexed by Venom|2019
+Lego Avengers: Climate Conundrum|2020
+Lego Avengers: Loki in Training|2021
+Lego Avengers: Time Twisted|2022
+Lego Avengers: Code Red|2023
+Lego Avengers: Mission Demolition|2024
+Lego Avengers: Strange Tails|2025`]];
+const $=i=>document.getElementById(i),KEY='marvel-rank-v1';
+const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const all=[],by={};
+G.forEach(([g,s],gi)=>s.split('\n').forEach(id=>{const [t,y]=id.split('|');const o={id,t,y,g,gi};all.push(o);by[id]=o}));
+let S={r:[],yr:true,un:false},hist=[],view='pick',cat=-1,said='',store=null,busy=false;
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d)S={...S,...d}}catch(e){}
+const clean=()=>S.r=[...new Set(S.r)].filter(i=>by[i]);clean();
+
+$('f').innerHTML=['All',...G.map(g=>g[0])].map((n,i)=>`<button class="b" data-c="${i-1}">${n}</button>`).join('');
+$('list').innerHTML=G.map(([g],gi)=>`<div class="grp"><h2>${g}</h2><div class="g">${all.filter(o=>o.gi===gi).map(o=>`<button class="t" data-id="${esc(o.id)}">${esc(o.t)}<small>${o.y}</small><span class="n"></span></button>`).join('')}</div></div>`).join('');
+const btns=[...document.querySelectorAll('.t')];
+
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
+function filter(){
+  const q=norm($('q').value),left=$('left').checked;let any=false;
+  document.querySelectorAll('.grp').forEach((d,gi)=>{let n=0;
+    d.querySelectorAll('.t').forEach(b=>{const o=by[b.dataset.id];
+      const ok=(cat<0||cat===gi)&&(!q||norm(o.t+o.y).includes(q))&&!(left&&S.r.includes(o.id));b.hidden=!ok;n+=ok});
+    d.hidden=!n;any=any||n>0});
+  $('none').hidden=any;
+  document.querySelectorAll('#f button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.c===cat));
+}
+function text(){
+  const f=o=>o.t+(S.yr?` (${o.y})`:'');
+  let s=S.r.map((id,i)=>`${i+1}. ${f(by[id])}`).join('\n');
+  if(S.un){const u=all.filter(o=>!S.r.includes(o.id));if(u.length)s+=(s?'\n\n':'')+'Unranked:\n'+u.map(o=>'- '+f(o)).join('\n')}
+  return s;
+}
+const ic=p=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
+function draw(){
+  const pos={};S.r.forEach((id,i)=>pos[id]=i+1);
+  btns.forEach(b=>{const p=pos[b.dataset.id];b.classList.toggle('on',!!p);b.setAttribute('aria-pressed',!!p);b.lastChild.textContent=p||''});
+  filter();
+  for(const v of['pick','rank','copy','feed']){$(v).hidden=v!==view;$('t-'+v).setAttribute('aria-selected',v===view)}
+  if(view==='rank'){
+    $('rh').textContent=S.r.length?'Drag the handle, use the arrows, or type a new number to move a title.':'Nothing ranked yet. Go to Pick and tap your favorite.';
+    $('ol').innerHTML=S.r.map((id,i)=>{const o=by[id],n=esc(o.t);return `<li data-i="${i}"><input id="p${i}" inputmode="numeric" value="${i+1}" aria-label="Position of ${n}"><span>${n}<small>${o.y}</small></span><button data-m="-1" aria-label="Move ${n} up">${ic('M5 15l7-7 7 7')}</button><button data-m="1" aria-label="Move ${n} down">${ic('M5 9l7 7 7-7')}</button><button class="h" tabindex="-1" aria-label="Drag ${n}">${ic('M5 8h14M5 12h14M5 16h14')}</button></li>`}).join('');
+    $('clear').hidden=!S.r.length;
+  }
+  if(view==='copy'){
+    $('ch').textContent=S.r.length?`${S.r.length} of ${all.length} titles ranked. You can come back and keep going any time.`:'Nothing ranked yet. Go to Pick and tap your favorite.';
+    $('yr').checked=S.yr;$('un').checked=S.un;$('out').value=text();$('cp').disabled=!$('out').value;
+  }
+  $('st').textContent=said||(S.r.length?`${S.r.length} of ${all.length} ranked`:'Tap your number 1');
+  $('undo').disabled=!hist.length;$('done').hidden=view==='copy'||view==='feed';
+  $('post').disabled=busy||!store||!S.r.length;
+}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function change(r,msg){hist.push(S.r);if(hist.length>200)hist.shift();S.r=r;said=msg||'';save();draw()}
+function move(a,b){b=Math.max(0,Math.min(S.r.length-1,b));if(a===b)return draw();const r=[...S.r],[x]=r.splice(a,1);r.splice(b,0,x);change(r,`${b+1}. ${by[x].t}`)}
+function go(v){view=v;said='';draw();if(v==='feed')store?.load?.();scrollTo(0,Math.min(scrollY,document.querySelector('header').offsetHeight))}
+
+$('list').onclick=e=>{const b=e.target.closest('.t');if(!b)return;const id=b.dataset.id;
+  S.r.includes(id)?change(S.r.filter(x=>x!==id),`Removed ${by[id].t}`):change([...S.r,id],`${S.r.length+1}. ${by[id].t}`)};
+$('f').onclick=e=>{const b=e.target.closest('button');if(b){cat=+b.dataset.c;filter()}};
+$('q').oninput=$('left').onchange=filter;
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
+$('done').onclick=()=>go('copy');
+$('undo').onclick=()=>{if(hist.length){S.r=hist.pop();said='';save();draw()}};
+$('clear').onclick=()=>change([],'Cleared. Tap Undo to get it back.');
+$('yr').onchange=e=>{S.yr=e.target.checked;save();draw()};
+$('un').onchange=e=>{S.un=e.target.checked;save();draw()};
+$('ol').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const i=+b.closest('li').dataset.i,m=+b.dataset.m;move(i,i+m);
+  $('ol').children[Math.max(0,Math.min(S.r.length-1,i+m))]?.querySelector(`[data-m="${m}"]`).focus({preventScroll:true})};
+$('ol').onchange=e=>{const i=+e.target.closest('li').dataset.i,n=parseInt(e.target.value,10);n>0?move(i,n-1):draw()};
+$('ol').onkeydown=e=>{if(e.key==='Enter')e.target.blur?.()&&0};
+$('cp').onclick=async()=>{const o=$('out');let ok=false;
+  try{await navigator.clipboard.writeText(o.value);ok=true}catch(e){o.focus();o.select();try{ok=document.execCommand('copy')}catch(_){}}
+  $('cp').textContent=ok?'Copied':'Selected. Now choose Copy';setTimeout(()=>$('cp').textContent='Copy to clipboard',2500)};
+
+// Drag: rows stay put while a red line shows the drop spot; the order changes on release.
+let d=null;
+const mark=()=>{document.querySelectorAll('#ol .up,#ol .dn').forEach(l=>l.classList.remove('up','dn'));
+  const l=document.elementFromPoint(d.x,d.y)?.closest('#ol li');if(!l)return;
+  const i=+l.dataset.i,b=l.getBoundingClientRect(),low=d.y>b.top+b.height/2;l.classList.add(low?'dn':'up');
+  const slot=i+(low?1:0);d.to=slot>d.from?slot-1:slot};
+const tick=()=>{if(!d)return;const e=110;if(d.y<e)scrollBy(0,-12);else if(d.y>innerHeight-e-20)scrollBy(0,12);mark();requestAnimationFrame(tick)};
+$('ol').onpointerdown=e=>{const h=e.target.closest('.h');if(!h)return;e.preventDefault();const l=h.closest('li');l.classList.add('drag');
+  d={from:+l.dataset.i,to:+l.dataset.i,x:innerWidth/2,y:e.clientY};
+  d.x=l.getBoundingClientRect().left+90;tick()};
+addEventListener('pointermove',e=>{if(d)d.y=e.clientY});
+addEventListener('pointerup',()=>{if(d){const {from,to}=d;d=null;move(from,to)}});
+addEventListener('pointercancel',()=>{if(d){d=null;draw()}});
+
+// Posting. store = {save(post), load?(), remove?(), mine?}; one version for Claude, one for Supabase.
+let feed=null;
+function showFeed(rows){
+  feed=rows.map(p=>({id:String(p.id),name:String(p.name||'Anonymous').slice(0,30),at:new Date(p.at),r:(Array.isArray(p.r)?p.r:[]).filter(i=>typeof i==='string'&&Object.hasOwn(by,i))})).filter(p=>p.r.length);
+  const li=a=>a.map(i=>`<li>${esc(by[i].t)} (${by[i].y})</li>`).join('');
+  const open=new Set([...document.querySelectorAll('#posts details[open]')].map(d=>d.dataset.p));
+  $('fh').textContent=feed.length?'Newest first.':'No one has posted yet. Rank some titles, then post yours from Share.';
+  $('posts').innerHTML=feed.map(p=>`<article><h2>${esc(p.name)}</h2><p>${p.r.length} ranked${isNaN(p.at)?'':', '+p.at.toLocaleDateString()}</p><ol>${li(p.r.slice(0,5))}</ol>${p.r.length>5?`<details data-p="${esc(p.id)}"${open.has(p.id)?' open':''}><summary>Show the rest</summary><ol start="6">${li(p.r.slice(5))}</ol></details>`:''}${store?.mine===p.id?'<button class="b" data-del>Remove my post</button>':''}</article>`).join('');
+}
+const feedErr=()=>{if(!feed)$('fh').textContent="Posted rankings didn't load. Reload the page to try again."};
+async function connect(){
+  if(SITE.url&&SITE.key){
+    const u=SITE.url.replace(/\/+$/,'')+'/rest/v1/posts',h={apikey:SITE.key,'Content-Type':'application/json'};
+    const call=async(q,o)=>{const x=await fetch(u+q,{headers:h,...o});if(!x.ok)throw Error(x.status);return x};
+    store={load:async()=>{try{showFeed((await(await call('?select=id,name,ranks,created_at&order=created_at.desc&limit=100')).json()).map(p=>({id:p.id,name:p.name,at:p.created_at,r:p.ranks})))}catch(e){feedErr()}},
+      save:async p=>{await call('',{method:'POST',headers:{...h,Prefer:'return=minimal'},body:JSON.stringify({name:p.name,ranks:p.r})});await store.load()}};
+    store.load();return draw();
+  }
+  const off=()=>{$('fh').textContent=$('pm').textContent=window.claude?.use?'Posting needs you to be signed in to Claude.':"Posting isn't set up on this site yet."};
+  if(!window.claude?.use)return off();
+  try{
+    const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db)return off();
+    const me=user?await user.id():null;
+    if(me)store={mine:me,save:p=>db.doc('posts/'+me).set({...p,at:Date.now()}),remove:()=>db.doc('posts/'+me).delete()};
+    else $('pm').textContent='Posting needs you to be signed in to Claude.';
+    const slow=setTimeout(feedErr,10000);
+    db.collection('posts').orderBy('at','desc').limit(100).onSnapshot(q=>{clearTimeout(slow);showFeed(q.docs.map(d=>({...d.data(),id:d.id})))},()=>{clearTimeout(slow);feedErr()});
+    draw();
+  }catch(e){off()}
+}
+$('pf').onsubmit=async e=>{e.preventDefault();if(busy||!store||!S.r.length)return;
+  const name=$('nm').value.trim();if(!name){$('pm').textContent='Add a name or nickname first.';return $('nm').focus()}
+  try{localStorage.setItem(KEY+'-name',name)}catch(_){}
+  busy=true;draw();$('pm').textContent='Posting.';
+  try{await store.save({name,r:[...S.r]});$('pm').textContent=store.mine?'Posted. Post again any time to update it.':'Posted. You can see it in Posted.'}
+  catch(_){$('pm').textContent="That didn't post. You may not have permission to post here, or the connection dropped."}
+  busy=false;draw()};
+$('posts').onclick=async e=>{const b=e.target.closest('[data-del]');if(!b)return;
+  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove';return}
+  b.disabled=true;try{await store.remove()}catch(_){b.disabled=false;b.textContent="Couldn't remove it. Try again"}};
+try{$('nm').value=localStorage.getItem(KEY+'-name')||''}catch(e){}
+
+addEventListener('claude:export',e=>e.detail.setRows('#list',all.map(o=>({Rank:String(S.r.indexOf(o.id)+1||''),Title:o.t,Year:o.y,Category:o.g}))));
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({r:S.r,yr:S.yr,un:S.un,view,cat,q:$('q').value,left:$('left').checked,nm:$('nm').value}));
+const start=s=>{if(s?.r){S={r:s.r,yr:s.yr,un:s.un};clean();view=s.view;cat=s.cat;$('q').value=s.q;$('left').checked=s.left;if(s.nm)$('nm').value=s.nm}draw()};
+draw();
+hot?.ready?hot.ready(start):start(hot?.data);
+connect();
+}
+</script>
+</body>
+</html>
